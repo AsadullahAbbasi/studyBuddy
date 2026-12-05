@@ -57,10 +57,27 @@ def get_ai_client(user_api_key: str):
     return Groq(api_key=api_key)
 
 
+def get_available_model(client) -> str:
+    """Automatically selects an active text/chat model from the user's Groq account."""
+    models = client.models.list().data
+    excluded = ("whisper", "guard", "tts", "playai", "distil-whisper", "safeguard")
+    chat_models = [
+        m.id for m in models
+        if not any(tag in m.id.lower() for tag in excluded)
+    ]
+    preferred_keywords = ("llama", "qwen", "gemma", "mixtral", "deepseek")
+    for kw in preferred_keywords:
+        for mid in chat_models:
+            if kw in mid.lower():
+                return mid
+    return chat_models[0] if chat_models else "llama-3.1-8b-instant"
+
+
 def generate_ai_response(client, system_instruction: str, user_prompt: str) -> str:
-    """Calls Groq Llama 3.3 70B model with structured system instructions."""
+    """Calls an active Groq chat model with structured system instructions."""
+    active_model = get_available_model(client)
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model=active_model,
         messages=[
             {"role": "system", "content": system_instruction},
             {"role": "user", "content": user_prompt},
@@ -74,7 +91,7 @@ def generate_ai_response(client, system_instruction: str, user_prompt: str) -> s
 with st.sidebar:
     st.header("⚙️ Configuration")
     st.markdown(
-        "This app uses **Llama 3.3 70B (via Groq)** to turn raw study notes or exam papers into structured study guides."
+        "This app uses **Groq AI** (auto-selecting an active open LLM) to turn raw study notes or exam papers into structured study guides."
     )
 
     host_key_available = bool(os.getenv("GROQ_API_KEY", "").strip())
