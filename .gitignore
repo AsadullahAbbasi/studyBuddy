@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Secrets & Environment Variables (NEVER commit API keys!)
+.env
+.streamlit/secrets.toml
+
+# OS files
+.DS_Store
+Thumbs.db
