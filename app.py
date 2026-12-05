@@ -1,7 +1,7 @@
 import os
 import streamlit as st
 from pypdf import PdfReader
-from google import genai
+from groq import Groq
 from google.genai import types
 from dotenv import load_dotenv
 
@@ -50,27 +50,23 @@ def extract_text_from_pdf(uploaded_file) -> str:
     return "\n\n".join(pages_text)
 
 
-def get_gemini_client(user_api_key: str):
-    """Initializes the Google GenAI client using user key or environment secret."""
-    api_key = user_api_key.strip() if user_api_key else os.getenv("GEMINI_API_KEY", "").strip()
+# Replace get_gemini_client and generate_ai_response with:
+def get_ai_client(user_api_key: str):
+    api_key = user_api_key.strip() if user_api_key else os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
         return None
-    return genai.Client(api_key=api_key)
-
+    return Groq(api_key=api_key)
 
 def generate_ai_response(client, system_instruction: str, user_prompt: str) -> str:
-    """Calls Gemini Flash model with structured system instructions."""
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=user_prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            temperature=0.4,
-        ),
+    response = client.chat.completions.create(
+        model="llama-3.3-70b-versatile",
+        messages=[
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": user_prompt},
+        ],
+        temperature=0.4,
     )
-    return response.text
-
-
+    return response.choices[0].message.content
 # --- Sidebar Configuration ---
 with st.sidebar:
     st.header("⚙️ Configuration")
@@ -79,12 +75,12 @@ with st.sidebar:
     )
 
     # Check if host key is configured
-    host_key_available = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    host_key_available = bool(os.getenv("GROQ_API_KEY", "").strip())
 
     if host_key_available:
         st.success("✅ Host API Key is active!")
         user_api_key = st.text_input(
-            "Optional: Use your own Gemini API Key",
+            "Optional: Use your own Groq API Key",
             type="password",
             placeholder="AIzaSy...",
             help="Leave blank to use the built-in free demo key, or paste your own key from Google AI Studio.",
@@ -92,7 +88,7 @@ with st.sidebar:
     else:
         st.warning("⚠️ No server API key detected.")
         user_api_key = st.text_input(
-            "Enter your Gemini API Key *",
+            "Enter your GROQ API Key *",
             type="password",
             placeholder="AIzaSy...",
             help="Get a free API key at https://aistudio.google.com/",
