@@ -2,7 +2,6 @@ import os
 import streamlit as st
 from pypdf import PdfReader
 from groq import Groq
-from google.genai import types
 from dotenv import load_dotenv
 
 # Load environment variables from .env if present
@@ -50,14 +49,16 @@ def extract_text_from_pdf(uploaded_file) -> str:
     return "\n\n".join(pages_text)
 
 
-# Replace get_gemini_client and generate_ai_response with:
 def get_ai_client(user_api_key: str):
+    """Initializes the Groq client using user key or environment secret."""
     api_key = user_api_key.strip() if user_api_key else os.getenv("GROQ_API_KEY", "").strip()
     if not api_key:
         return None
     return Groq(api_key=api_key)
 
+
 def generate_ai_response(client, system_instruction: str, user_prompt: str) -> str:
+    """Calls Groq Llama 3.3 70B model with structured system instructions."""
     response = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
         messages=[
@@ -67,14 +68,15 @@ def generate_ai_response(client, system_instruction: str, user_prompt: str) -> s
         temperature=0.4,
     )
     return response.choices[0].message.content
+
+
 # --- Sidebar Configuration ---
 with st.sidebar:
     st.header("⚙️ Configuration")
     st.markdown(
-        "This app uses **Google Gemini 2.5 Flash** to turn raw study notes or exam papers into structured study guides."
+        "This app uses **Llama 3.3 70B (via Groq)** to turn raw study notes or exam papers into structured study guides."
     )
 
-    # Check if host key is configured
     host_key_available = bool(os.getenv("GROQ_API_KEY", "").strip())
 
     if host_key_available:
@@ -82,16 +84,16 @@ with st.sidebar:
         user_api_key = st.text_input(
             "Optional: Use your own Groq API Key",
             type="password",
-            placeholder="AIzaSy...",
-            help="Leave blank to use the built-in free demo key, or paste your own key from Google AI Studio.",
+            placeholder="gsk_...",
+            help="Leave blank to use the built-in free demo key, or paste your own key from console.groq.com.",
         )
     else:
         st.warning("⚠️ No server API key detected.")
         user_api_key = st.text_input(
-            "Enter your GROQ API Key *",
+            "Enter your Groq API Key *",
             type="password",
-            placeholder="AIzaSy...",
-            help="Get a free API key at https://aistudio.google.com/",
+            placeholder="gsk_...",
+            help="Get a free API key at https://console.groq.com/",
         )
 
     st.divider()
@@ -124,7 +126,7 @@ with col1:
     uploaded_pdf = st.file_uploader(
         "Upload Study Material (PDF)",
         type=["pdf"],
-        help="Upload lecture slides, textbook chapters, or previous year question papers (max ~15 pages recommended).",
+        help="Upload lecture slides, textbook chapters, or previous year question papers.",
     )
 
 with col2:
@@ -174,9 +176,9 @@ with tab1:
     )
 
     if st.button("✨ Generate Study Guide", type="primary", key="btn_summary"):
-        client = get_gemini_client(user_api_key)
+        client = get_ai_client(user_api_key)
         if not client:
-            st.error("Please provide a Gemini API key in the sidebar or set GEMINI_API_KEY in your environment.")
+            st.error("Please provide a Groq API key in the sidebar or set GROQ_API_KEY in Render Environment Variables.")
         elif not source_text:
             st.warning("Please upload a PDF or paste some text first!")
         else:
@@ -210,9 +212,9 @@ with tab2:
     num_questions = st.slider("Number of Multiple-Choice Questions", min_value=3, max_value=10, value=5)
 
     if st.button("🎯 Generate Practice Quiz", type="primary", key="btn_quiz"):
-        client = get_gemini_client(user_api_key)
+        client = get_ai_client(user_api_key)
         if not client:
-            st.error("Please provide a Gemini API key in the sidebar or set GEMINI_API_KEY in your environment.")
+            st.error("Please provide a Groq API key in the sidebar or set GROQ_API_KEY in Render Environment Variables.")
         elif not source_text:
             st.warning("Please upload a PDF or paste some text first!")
         else:
@@ -247,9 +249,9 @@ with tab3:
     )
 
     if st.button("🔍 Get Answer", type="primary", key="btn_qa"):
-        client = get_gemini_client(user_api_key)
+        client = get_ai_client(user_api_key)
         if not client:
-            st.error("Please provide a Gemini API key in the sidebar or set GEMINI_API_KEY in your environment.")
+            st.error("Please provide a Groq API key in the sidebar or set GROQ_API_KEY in Render Environment Variables.")
         elif not source_text:
             st.warning("Please upload a PDF or paste some text first!")
         elif not user_question.strip():
