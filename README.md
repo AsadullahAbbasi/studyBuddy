@@ -108,5 +108,3 @@ GROQ_API_KEY = "your_groq_api_key_here"
 ---
 
 ## Attribution
-
-Original project: [Divyanshu30P/studylens](https://github.com/Divyanshu30P/studylens)
