@@ -1,36 +1,112 @@
-# 📚 StudyLens AI — Smart Notes & PYQ Analyzer
+# StudyBuddy
 
-StudyLens AI is a beginner-friendly, AI-powered study assistant that helps students turn dense lecture PDFs, syllabus notes, and previous year question (PYQ) papers into structured summaries, intuitive real-world analogies, custom practice quizzes, and interactive Q&A.
+**Understand better. Study smarter.**
 
----
+StudyBuddy is a Streamlit study assistant that turns lecture PDFs and notes into clear summaries, interactive quizzes, flashcards, exam practice questions, and grounded Q&A — powered by Groq.
 
-## 🎯 Problem & Solution
-
-**The Problem:** Students often struggle with lengthy, unstructured PDFs, textbook chapters, and past exam papers—spending hours passively rereading instead of actively understanding concepts and testing themselves.
-
-**The Solution:** StudyLens AI lets students upload any text-based PDF or paste raw notes and immediately generate:
-1. **Smart Summary & Real-World Analogies:** Breaks down complex technical topics into core concepts, intuitive analogies, and high-yield exam takeaways tailored to difficulty level.
-2. **Practice Quiz Generator:** Creates conceptual multiple-choice questions (with an answer key and explanations separated at the bottom) for active recall.
-3. **Ask Your Notes (Document Q&A):** Answers specific doubts grounded directly in the uploaded study material.
+This project builds on the original open-source [StudyLens](https://github.com/Divyanshu30P/studylens) application.
 
 ---
 
-## 🛠️ Tech Stack & AI Implementation
+## Features
 
-* **Frontend & Web Framework:** [Streamlit](https://streamlit.io/) (Python)
-* **AI Inference & SDK:** [Groq](https://groq.com/) (`groq` Python SDK) with dynamic active open-source LLM selection (e.g., Llama / Qwen models)
-* **PDF Text Extraction:** `pypdf`
-* **Deployment:** Render Web Service
-* **Environment Management:** `python-dotenv`
-
-### How AI Contributes
-Instead of passing raw prompts directly to an LLM, StudyLens AI uses structured **system instructions** and adjustable difficulty parameters to enforce consistent study formatting, separate quiz questions from answer keys, and ground Q&A responses in the user's uploaded document. It also dynamically queries active chat models on Groq so the app stays resilient to model deprecations.
+- **Multiple PDF upload** or direct text input, with combined document previews and safe truncation
+- **Smart summaries** with real-world analogies and adjustable explanation depth
+- **Interactive practice quizzes** with scoring, answer review, and short explanations
+- **Flashcards** with reveal/hide answers and previous/next navigation
+- **Important exam questions** (short, long, and conceptual) with optional suggested answers
+- **Ask Your Notes** document Q&A grounded in uploaded material
+- **English / Roman Urdu** AI response language setting
+- **Downloadable study guides** as Markdown and PDF
+- **Session persistence** so generated results do not disappear on Streamlit reruns
+- **Dynamic Groq model selection** using the original StudyLens approach
 
 ---
 
-## 🚀 How to Run Locally
+## Tech Stack
 
-### 1. Clone the Repository
+- **App framework:** [Streamlit](https://streamlit.io/)
+- **AI:** [Groq](https://groq.com/) Python SDK
+- **PDF text extraction:** `pypdf`
+- **PDF export:** `reportlab`
+- **Environment variables:** `python-dotenv`
+
+---
+
+## Run Locally
+
+### 1. Install dependencies
+
 ```bash
-git clone [https://github.com/Divyanshu30P/studylens.git](https://github.com/Divyanshu30P/studylens.git)
-cd studylens
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+On macOS / Linux:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Configure your Groq API key
+
+Copy `.env.example` to `.env` and add your key from [Groq Console](https://console.groq.com/):
+
+```env
+GROQ_API_KEY=
+```
+
+If no server key is configured, you can still paste a key in the app **Settings** panel.
+
+### 3. Start StudyBuddy
+
+```bash
+streamlit run app.py
+```
+
+---
+
+## Deploy on Render
+
+This repository includes a `render.yaml` Blueprint for one-click setup, or you can configure a **Web Service** manually:
+
+1. Push this repo to GitHub (`.env` is gitignored and will not be uploaded).
+2. In Render, create a **Blueprint** (or **New → Web Service**) from your repository:
+
+   - **Build command:** `pip install -r requirements.txt`
+   - **Start command:** `streamlit run app.py --server.address=0.0.0.0 --server.port=$PORT --server.headless=true`
+   - **Health check path:** `/_stcore/health`
+
+3. Add the environment variable in Render **Environment**:
+
+   - `GROQ_API_KEY` = your Groq API key
+
+When a server key is configured, students can use the app without entering their own key.
+
+---
+
+## Streamlit Community Cloud
+
+Add this secret in **App Settings → Secrets** (see `.streamlit/secrets.toml.example`):
+
+```toml
+GROQ_API_KEY = "your_groq_api_key_here"
+```
+
+---
+
+## Notes
+
+- Study material is treated as reference data, not system instructions.
+- Exam questions are suggested practice prompts based on your material, not guaranteed exam predictions.
+- Roman Urdu responses use English letters and keep important technical terms in English.
+- Never commit a real `.env` file or API key to GitHub.
+
+---
+
+## Attribution
+
+Original project: [Divyanshu30P/studylens](https://github.com/Divyanshu30P/studylens)

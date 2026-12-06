@@ -8,7 +8,12 @@ env/
 
 # Secrets & Environment Variables (NEVER commit API keys!)
 .env
+.env.*
+!.env.example
 .streamlit/secrets.toml
+
+# Logs
+*.log
 
 # OS files
 .DS_Store
